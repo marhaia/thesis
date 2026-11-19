@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - "fix/**"
+      - "stage2/**"
+      - "release/**"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Smoke & regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.9
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+          cache: pip
+
+      - name: Install lightweight test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-ci.txt
+
+      - name: Run pytest
+        env:
+          # This smoke job intentionally omits the frozen heavy production
+          # stack. Responses expose this bypass as not_verified; the production
+          # default remains strict full-lock verification.
+          STAGE1_RUNTIME_VERIFICATION: metadata_only
+        # The CI-light-safe collection is pinned once in pytest.ini (smoke +
+        # canonical-scale + canonical visual-norm generator + production
+        # saliency postprocessing + claim/cleanup contracts).
+        # These are NOT the entire repository test suite:
+        # cognitive/test_jokinen.py, tests/test_pipeline.py and
+        # saliency/test_full_pipeline.py exist too but need the heavy ML stack
+        # and are not run in this lightweight job.
+        run: python -m pytest -q
+
+  deps-check:
+    name: Full requirements resolve (dry run)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.9
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+
+      - name: Dry-run resolve the full runtime stack
+        # Catches real dependency conflicts (e.g. an incompatible numpy/opencv
+        # pin) without downloading the multi-hundred-MB ML wheels.
+        run: |
+          python -m pip install --upgrade pip
+          pip install --dry-run -r requirements.txt

@@ -1,0 +1,67 @@
+{
+  "schema_version": "vicop-history-free-handoff-v1",
+  "created_date": "2026-11-19",
+  "proposed_repository": {
+    "name": "vicop-thesis-final",
+    "visibility": "private",
+    "published": false
+  },
+  "upstream": {
+    "repository": "marhaia/thesis",
+    "repository_visibility_at_inspection": "public",
+    "branch": "fix/study-reference-isolation-1380",
+    "commit": "e2c92fe7ec65df66bf18fe2a97d17a4e15b040ee",
+    "tree": "c024d5d0de51911db10f79cc90206b48139f403c",
+    "default_branch": "main",
+    "default_branch_commit": "9220c45597f58075164839b0458966d9b554d204",
+    "source_worktree_state_at_handoff": "clean",
+    "upstream_ahead_behind": "+0/-0"
+  },
+  "study_snapshot": {
+    "reference_images": 1380,
+    "reference_counts": {"desktop": 460, "mobile": 460, "web": 460},
+    "study_stimuli": 75,
+    "study_train_images_excluded": 24,
+    "study_overlap": 0,
+    "score_vector": "v8+s5+h6=x19 float32",
+    "feature_norms_sha256": "2e9861f04ea80ad03ac14d0a8f5c61522f8150b814dcb31de54a36042f340e3d"
+  },
+  "upstream_artifact_sha256": {
+    "score_csv": "2ae770692c02007b5308d46eeb2e4e803b4d11712caaba4d44ee60ab236adcba",
+    "score_json": "25f728a674d4e1e83396ad753f5946750b39ee7ff90af210e58f7ab6e6bd8955",
+    "score_manifest": "faecc6da7f133147b13141e515e9a534ec7f3e37de061d24600a56950521e370",
+    "historical_validation_json": "dedc4a92892086825d4bc6e5b23b9dc36b9ebdc499f6a7d4e83b9500e96b2368",
+    "historical_validation_markdown": "6a418e9a33b4a2d1310f9d5d9c314520636bcd0a18b0ee6b5b64492dd6febbb4"
+  },
+  "release_artifact_sha256": {
+    "score_csv_byte_identical": "2ae770692c02007b5308d46eeb2e4e803b4d11712caaba4d44ee60ab236adcba",
+    "score_json_sanitized": "314b9598835a99bdc90409b4bb5ea3910ef047c7599bbfda6cec67b347a1acad",
+    "score_manifest_sanitized": "41987e5bee44189c566f7c48864e1813780b6a1d65c2a9868ca2e8603e39de59",
+    "historical_validation_json_sanitized": "f68128506ae11fcf46fb934874f9ef2836b27162a839ea492443bbcf69f01ac2",
+    "historical_validation_markdown_sanitized": "5f13374eb43eeb347e1c92999e22d5675dd03d54e4eb6de4a5bdcba9f42c49e9"
+  },
+  "pre_handoff_verification": {
+    "strict_runtime": {"status": "PASS", "locked_distributions": 97},
+    "runtime_manifest_sha256": "PASS",
+    "reference_pack_manifest_sha256": "PASS",
+    "upstream_score_checksums": "PASS",
+    "targeted_tests": {"status": "PASS", "passed": 63, "warnings": 14},
+    "curated_snapshot_tests": {"status": "PASS", "passed": 70, "warnings": 14},
+    "curated_score_checksums": "PASS",
+    "pip_check": "WARN: grpcio 1.80.0 platform metadata; historical real inference passed"
+  },
+  "historical_audit": {
+    "date": "2026-10-14",
+    "status": "PASS_WITH_WARNINGS",
+    "source_tree_state": "dirty",
+    "base_commit": "9220c45597f58075164839b0458966d9b554d204",
+    "tracked_patch_sha256": "c225ffbca8dfa45f8c670e427deea551d62fa48525f910a4c30b7cba0d088198",
+    "effective_tests": "642/642",
+    "clean_room_status": "PASS_WITH_LIMITATIONS"
+  },
+  "publication": {
+    "github_repository_created": false,
+    "pushed": false,
+    "requires_explicit_confirmation": true
+  }
+}

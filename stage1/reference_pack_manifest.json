@@ -1,0 +1,185 @@
+{
+  "schema_version": "stage1-reference-pack-v2",
+  "reference_pack": {
+    "feature_norms": {
+      "path": "stage1/data/results/feature_norms.json",
+      "sha256": "2e9861f04ea80ad03ac14d0a8f5c61522f8150b814dcb31de54a36042f340e3d",
+      "num_images": 1380,
+      "reference_partition": "Train",
+      "evaluation_partition_excluded": "Test",
+      "categories_included": [
+        "desktop",
+        "mobile",
+        "web"
+      ],
+      "category_counts": {
+        "desktop": 460,
+        "mobile": 460,
+        "web": 460
+      },
+      "categories_excluded": [
+        "poster"
+      ],
+      "reference_selection_policy": "official_Train_minus_final_study_pool_2026-09-30"
+    },
+    "canonical_visual_norms": {
+      "path": "stage1/data/results/canonical_visual_feature_norms.json",
+      "sha256": "d56f0b7928ecdbf45ae78921ee6a5cc18d1a88964f8a3ce3cecd648636591f6d",
+      "schema_version": "canonical-visual-feature-norms-v2",
+      "analysis_version": "canonical-analysis-v1.1:long1280:both-dims-min16:area-down/linear-up",
+      "reference_partition": "Train",
+      "num_images": 1380
+    },
+    "development_saliency_norms": {
+      "path": "stage1/data/results/development_saliency_feature_norms.json",
+      "sha256": "d2583496987074a882becd4655e05bc4fbf7258549fdd0933def557f09405b54",
+      "schema_version": "canonical-saliency-feature-norms-v2",
+      "analysis_domain": "native_input",
+      "reference_partition": "Train",
+      "num_images": 1380
+    },
+    "stimulus_selection_manifest": {
+      "path": "stage1/data/results/ueyes_stimulus_selection_v1.csv",
+      "sha256": "153d7ee010b70c5ff733ff88eb5d15d27c4142da5ab6da2ef8e3ea92af393514",
+      "schema_version": "ueyes-heldout-study-candidates-v1",
+      "selected_images": 60,
+      "reserve_images": 21,
+      "manual_eligibility_review": "pending"
+    },
+    "reference_norm_drift_evidence": {
+      "path": "stage1/data/results/reference_norm_drift_1404_to_1380.json",
+      "sha256": "b1f1153d1a4a48bb5a6b924f6b0af941f194b10789ed40dd642b7cc939429eb7",
+      "schema_version": "vicop-reference-drift-train1404-to-study1380-v1"
+    },
+    "hceye_coefficient_provenance": {
+      "path": "hceye/hceye_coefficient_provenance.json",
+      "sha256": "473fa1b58849c0e39111b052b7094e69776e9a4987db46e2e0860bfdcc9121f7",
+      "external_source_sha256": "e6251a354afd97cabce1253e5c345ae8d90c25acc8ee5062b4ffa11249003fee"
+    },
+    "umsi_checkpoint_identity": {
+      "path": "saliency/umsi_checkpoint_identity.json",
+      "sha256": "cd5acb981e6851de937583658a2d48f8f618d0df3a33737516e02fb06d92cd4b",
+      "checkpoint_sha256": "f4290c3f11f18befbb47de50d81e4555ec8e7a63066c71c343a32fe32799e9fe",
+      "checkpoint_bytes": 120093896
+    },
+    "study_isolated_reference_manifest": {
+      "path": "stage1/data/results/study_isolated_reference_manifest.json",
+      "sha256": "612626c02df5471f052038a234f4c77165bff9c16eee3e7147be446f87e35557",
+      "schema_version": "ueyes-study-isolated-reference-v1"
+    }
+  },
+  "ueyes_corpus_provenance": {
+    "dataset": "UEyes",
+    "paper_doi": "https://doi.org/10.1145/3544548.3581096",
+    "dataset_record": "https://zenodo.org/records/8010312",
+    "image_types_csv_sha256": "fc22d679849862c0f0476b1d9c270a50383c62304c7635b87cb18a2559a25c68",
+    "full_authorized_corpus_aggregate_sha256": "785c4e37e95ecd36903c05a280f4db3733d378328a8deec8fa4258c3bb67e200",
+    "full_authorized_counts": {
+      "desktop": 495,
+      "mobile": 495,
+      "web": 495
+    },
+    "development_reference": {
+      "official_partition": "Train",
+      "counts": {
+        "desktop": 460,
+        "mobile": 460,
+        "web": 460
+      },
+      "total": 1380,
+      "population_sha256": "9ef889847f63be8fa2a41653e3a06d4aa992384594d814c57ca1a8f82000b923"
+    },
+    "heldout_evaluation": {
+      "official_partition": "Test",
+      "counts": {
+        "desktop": 27,
+        "mobile": 27,
+        "web": 27
+      },
+      "total": 81,
+      "population_sha256": "1d98dd2072f99e2bfbdcc5baa46517d5d1bb80fdd113956b30139dc86607f6a8"
+    },
+    "excluded_categories": [
+      "poster"
+    ],
+    "selection_basis": "official_ueyes_Train_minus_frozen_final_study_pool_2026-09-30",
+    "is_subsample": true,
+    "official_train_before_study_exclusion": {
+      "counts": {
+        "desktop": 468,
+        "mobile": 468,
+        "web": 468
+      },
+      "total": 1404,
+      "population_sha256": "4c90612e1d228d8ea8d0e2d6ad1dccb6db8a67ff9180569545e11584071b1801"
+    },
+    "final_study_pool_exclusion": {
+      "study_images": 75,
+      "train_images_excluded": 24,
+      "train_practice_images_excluded": 2,
+      "exclusion_counts": {
+        "desktop": 8,
+        "mobile": 8,
+        "web": 8
+      },
+      "stimulus_manifest_sha256": "e77faface786f339d28bf9683cf4b6b0981ce4abe3c7787f0bf48d40c21628e8",
+      "exclusion_input_sha256": "9f242728f59d8d13ebd4d6112c2ff21d50e4f43dbbf65016c99769bed49698b5"
+    }
+  },
+  "saliency_norms_provenance": {
+    "schema_version": "canonical-saliency-feature-norms-v2",
+    "analysis_domain": "native_input",
+    "reference_partition": "Train",
+    "processed_count": 1404,
+    "processed_category_counts": {
+      "desktop": 468,
+      "mobile": 468,
+      "web": 468
+    },
+    "source_artifact_sha256": "45e11883895b9351efd1a136a8610039533e14b07cfea15dfe54eceb43291374",
+    "source_csv_sha256": "1f576987fa080bbc7c34062ce1dde86c41c16eaa1fd17be9e00adac4e6a01638",
+    "source_run_identifier": "canonical_saliency_native_p9_a71b68f",
+    "reaggregation_tool_sha256": "c37ab05cd1b5e52ce8254cc1b2dd46fc44d3c806a6aed22031cce9c22cd59f5e"
+  },
+  "statistical_conventions": {
+    "standard_deviation": {
+      "convention": "sample standard deviation",
+      "ddof": 1
+    },
+    "stored_quantiles": {
+      "implementation": "numpy.percentile",
+      "numpy_version": "1.26.4",
+      "method": "linear",
+      "probabilities_percent": [
+        5,
+        25,
+        50,
+        75,
+        95
+      ]
+    },
+    "runtime_percentile_estimate": {
+      "method": "piecewise_linear_interpolation",
+      "anchors_percent": [
+        0,
+        5,
+        25,
+        50,
+        75,
+        95,
+        100
+      ],
+      "clipping": "values at or below min map to 0; values at or above max map to 100"
+    }
+  },
+  "stage1_schema_identifiers": {
+    "study_export": "stage1-study-export-v1",
+    "feature_vector": "stage1-x19-float32-v1",
+    "canonical_visual": "canonical-visual-feature-norms-v2",
+    "canonical_saliency": "canonical-saliency-feature-norms-v2",
+    "development_reference": "ueyes-study-isolated-reference-v1",
+    "stimulus_selection": "ueyes-heldout-study-candidates-v1",
+    "study_isolation": "vicop-study-stimulus-reference-exclusions-v1"
+  },
+  "claim_boundary": "Corpus-relative UEyes reference estimated from 1,380 official Train GUI images after exclusion of all 24 Main/Practice study stimuli that originated in Train. The 81 official Test images remain held out. This prevents overlap with normalization only; it does not establish UMSI++ model unseen-image independence, universal GUI norms, or validated human cognitive load."
+}

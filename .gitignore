@@ -1,0 +1,91 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# IDE
+.vscode/
+.idea/
+
+# Data & large files
+*.csv
+!stage1/canonical_eval/*.csv
+!stage1/data/results/**/*.csv
+!stage1/data/results/ueyes_stimulus_selection_v1.csv
+*.parquet
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.npy
+*.npz
+
+# Weights / models
+saliency/weights/
+*.pth
+*.pt
+*.onnx
+*.bin
+
+# Media (large files)
+*.mp4
+*.mov
+*.avi
+
+# Logs
+*.log
+logs/
+
+# Secrets
+.env
+*.env
+
+# PDFs (large)
+Literature/pdfs/
+
+# Expose drafts (binary/local artefacts stay ignored; the status guide is tracked)
+expose/
+!Literature/notes/expose/
+Literature/notes/expose/*
+!Literature/notes/expose/README.md
+
+# Build artefacts
+aim/frontend/build/
+aim/frontend/node_modules/
+
+# Embedded git repos (have own remotes)
+aim/
+ueyes/
+
+# UEyes full dataset (12.9 GB, downloaded from Zenodo record 8010312, do not commit)
+ueyes/dataset_full/
+UEyes_dataset.zip
+**/UEyes_dataset/
+
+# User uploads (runtime artefacts)
+stage1/data/uploads/
+
+# Auto-push log
+planning/scripts/auto_push.log
+
+# Frozen study-isolation manifest and historical UEyes selection (no screenshot bytes)
+!stage1/data/results/study_stimulus_split_75.csv
+!stage1/data/results/historical_train1404/ueyes_stimulus_selection_v1.csv
+!stage1/data/results/study_scores_75_2026-10-14/vicop_study_scores_75.csv
