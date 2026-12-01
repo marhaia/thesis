@@ -228,16 +228,19 @@ def test_ui_headline_and_history_use_task_independent_stage1_layout_value():
 def test_ui_declares_exact_x19_and_keeps_context_outside_boundary():
     assert "x = [v, s, h] ∈ ℝ¹⁹" in UI
     assert "x = [v, s, h, t, p] ∈ ℝ³⁰" not in UI
-    assert "Optional study context never changes this vector" in UI
-    assert "do not modify v8, s5, h6, x19 or Experimental Layout Complexity" in UI
+    assert "Optional context never changes this vector" in UI
+    assert (
+        "These fields do not change v8, s5, h6, x19, the ViCoP index "
+        "or the ViCoP score"
+    ) in UI
 
 
 def test_ui_and_csv_keep_context_metadata_without_directional_main_ui():
-    assert "stage1_experimental_layout_complexity_index" in UI
+    assert "vicop_score_0_100" in UI
     assert "stage2_scenario_direction" in UI
     assert "stage2_score_bearing" in UI
     assert "Recorded context:" in UI
-    assert "context only — numerical score unchanged" in UI
+    assert "context only — ViCoP score unchanged" in UI
     for retired_main_label in (
         "Lower directional hypothesis",
         "Baseline directional hypothesis",
@@ -254,7 +257,7 @@ def test_umsi_heatmap_is_presented_only_as_relative_normalized_activation():
     panel = _ui_slice('<div id="saliencyPanel"', '<div id="radarPanel"')
 
     assert "Relative Model-Estimated Saliency Map" in panel
-    assert "within-image min–max normalized model activation on [0,1]" in panel
+    assert "within-image min–max normalised model activation on [0,1]" in panel
     assert "not observed gaze, a calibrated probability, or a timing prediction" in panel
     assert "Low relative activation" in panel
     assert "High relative activation" in panel
@@ -270,7 +273,7 @@ def test_umsi_heatmap_is_presented_only_as_relative_normalized_activation():
 
     method_node = _ui_slice(
         '<div class="pipeline-node-title">Saliency Features</div>',
-        '<div class="pipeline-node-title">HCEye-Informed Proxies</div>',
+        '<div class="pipeline-node-title">Heuristic Components + L</div>',
     )
     assert "relative model-estimated saliency map" in method_node
     assert "not observed gaze, calibrated probabilities, or timing predictions" in method_node
@@ -280,22 +283,22 @@ def test_radar_keeps_predefined_display_ranges_distinct_from_reference_bars():
     panel = _ui_slice('<div id="radarPanel"', '<!-- All 19 actual computed values')
     radar_code = _ui_slice("function drawRadar(data)", "// ─── History Table")
 
-    assert "predefined normalized display ranges" in panel
+    assert "predefined normalised display ranges" in panel
     assert "distinct from the corpus-relative reference bars" in panel
     assert "does not show percentiles, design quality or cognitive load" in panel
     assert "(data[key] - norm.min) / (norm.max - norm.min)" in radar_code
 
 
 def test_study_main_result_removes_diagnostics_and_exposes_vectors():
-    analyzer = _ui_slice('<!-- View: Analyzer -->', '<!-- View: Pipeline -->')
+    analyzer = _ui_slice('<!-- View: Analyser -->', '<!-- View: Pipeline -->')
 
     assert "summary-card summary-hero" in UI
     assert "Relative Model-Estimated Saliency Map" in analyzer
     assert "Visual Feature Profile" in analyzer
-    assert "Technical &amp; Reproducibility" in analyzer
+    assert "Technical details and reproducibility" in analyzer
     assert "Visual vector" in analyzer
     assert "Saliency vector" in analyzer
-    assert "HCEye-informed proxy vector" in analyzer
+    assert "Derived block" in analyzer
     for removed in (
         "Experimental Diagnostic Results",
         "coherenceWarning",
@@ -330,13 +333,14 @@ def test_screenshot_hceye_proxies_are_never_converted_to_effect_percentages():
 
 def test_hceye_source_study_effect_is_explicitly_separate_from_screen_proxies():
     evidence = _ui_slice(
-        '<div class="pipeline-node-title">HCEye Aggregate-Ratio Reproduction</div>',
-        '<div class="pipeline-node-title">UEyes Sample Sanity Check</div>',
+        '<div class="ref-item"><strong>Das et al. (2024) — HCEye</strong>',
+        '<div class="ref-item"><strong>Soto &amp; John (2017) — BFI-2-S</strong>',
     )
 
-    assert "Source-study context only" in evidence
-    assert "separate from the screenshot proxy values" in evidence
-    assert "not independent validation of the screenshot-level index" in evidence
+    assert "Empirical source observations used as numerical anchors" in evidence
+    assert "screenshot-to-proxy rules, weighting, combined derived block" in evidence
+    assert "ViCoP index are project-specific" in evidence
+    assert "Screenshot proxy values are not source-study effect estimates" in UI
 
 
 def test_csv_export_contains_all_vectors_and_study_context():
@@ -346,11 +350,11 @@ def test_csv_export_contains_all_vectors_and_study_context():
     assert "...SALIENCY_VECTOR_META" in export
     assert "...PROXY_VECTOR_META" in export
     for field in (
-        "big_five_openness",
-        "big_five_conscientiousness",
-        "big_five_extraversion",
-        "big_five_agreeableness",
-        "big_five_neuroticism",
+        "bfi_2_s_extraversion_mean_1_5",
+        "bfi_2_s_agreeableness_mean_1_5",
+        "bfi_2_s_conscientiousness_mean_1_5",
+        "bfi_2_s_negative_emotionality_mean_1_5",
+        "bfi_2_s_open_mindedness_mean_1_5",
     ):
         assert field in export
     assert "cross_signal_review_status" not in export
@@ -367,7 +371,7 @@ def test_mobile_navigation_keeps_views_and_settings_reachable():
 
 
 def test_study_ui_contains_no_experimental_diagnostic_controls_or_results():
-    analyzer = _ui_slice('<!-- View: Analyzer -->', '<!-- View: Pipeline -->')
+    analyzer = _ui_slice('<!-- View: Analyser -->', '<!-- View: Pipeline -->')
 
     assert "Experimental Diagnostics Setup" not in analyzer
     assert "Experimental Diagnostic Results" not in analyzer
@@ -377,7 +381,8 @@ def test_study_ui_contains_no_experimental_diagnostic_controls_or_results():
 def test_readme_uses_bounded_construct_and_current_test_contract():
     lower = README.lower()
     compact = " ".join(lower.split())
-    assert "exploratory, project-specific layout-complexity index" in compact
+    assert "exploratory, project-specific vicop score" in compact
+    assert "bounded 0–100 vicop index" in compact
     assert "not a validated cognitive-load measurement" in compact
     assert "[v8 | s5 | h6]" in README
     assert "pytest -q" in README
@@ -439,18 +444,22 @@ def test_optional_context_copy_is_non_score_bearing_and_big_five_is_metadata_onl
         "function renderRadarInterpretation(vf)",
     )
 
-    assert "These selections do not change the numerical score" in controls
+    assert "These selections do not change the ViCoP score, x19 or any score-bearing feature" in controls
     assert "Recorded as contextual metadata only" in controls
     assert "Context only" in controls
-    assert "Big Five Study Context" in controls
+    assert "Optional BFI-2-S Domain Scores" in controls
     assert "Browser-side metadata only" in controls
-    assert "never enter the API, v8, s5, h6, x19" in controls
-    assert "Finalizing x19 and Experimental Layout Complexity" in loading
+    assert "Never sent into the ViCoP index calculation" in controls
+    assert "assembling h6, x19, and the ViCoP score" in loading
     assert "Attaching deterministic qualitative scenario proxy" not in loading
     assert "data.stage2_scenario_proxy" in UI
-    assert "score_bearing=false" in UI
+    assert "No score effect" in UI
+    assert "ViCoP score effect: none" in UI
     assert "Recorded context:" in UI
-    assert "do not modify v8, s5, h6, x19 or Experimental Layout Complexity" in UI
+    assert (
+        "These fields do not change v8, s5, h6, x19, the ViCoP index "
+        "or the ViCoP score"
+    ) in UI
 
     assert 'formData.append("big_five' not in UI
     for forbidden in (
@@ -478,22 +487,24 @@ def test_how_it_works_matches_the_study_pipeline_boundary():
     pipeline = _ui_slice('<!-- View: Pipeline -->', '<!-- View: Research Roadmap -->')
 
     for required in (
-        "Primary analysis — score-bearing",
+        "Stage 1 — Screenshot analysis and score calculation",
         "GUI Screenshot",
         "Canonical preprocessing",
         "v8",
         "s5",
         "h6",
         "x19",
-        "Experimental Layout Complexity",
-        "Optional context",
-        "Does not modify v8, s5, h6, x19 or the numerical score",
-        "Task Type + Time Pressure + Big Five",
-        "browser-side",
-        "Why this pipeline",
-        "AIM implementation lineage",
-        "Method References",
-        "none independently validates the combined Experimental Layout Complexity index",
+        "ViCoP score",
+        "Stage 2 — Optional context",
+        "These fields do not change v8, s5, h6, x19, the ViCoP index or the ViCoP score",
+        "Task type",
+        "Time pressure",
+        "BFI-2-S domain scores",
+        "browser export",
+        "Purpose and scope",
+        "Aalto Interface Metrics (AIM)",
+        "Sources and Provenance",
+        "None of the linked sources independently validates the combined ViCoP index",
     ):
         assert required in pipeline
 
@@ -515,15 +526,18 @@ def test_how_it_works_matches_the_study_pipeline_boundary():
 
 
 def test_research_roadmap_defers_calibrated_stage2_until_human_evidence():
-    roadmap = _ui_slice('<!-- View: Research Roadmap -->', '<!-- View: Contact -->')
+    roadmap = _ui_slice('<!-- View: Research Roadmap -->', '</div><!-- end view-roadmap -->')
 
     for required in (
         "Current thesis scope · frozen",
-        "Human Validation",
-        "Empirically Calibrated Stage 2",
+        "Empirical evaluation in this thesis",
+        "Human-Outcome Associations",
+        "Possible future development",
+        "Context-Sensitive Extension",
         "Longer-term work",
+        "Validated Task-Conditioned System",
         "No fixed, author-chosen score modifiers",
-        "Empirical calibration follows human evidence",
+        "Empirical calibration would require new evidence",
     ):
         assert required in roadmap
 
@@ -669,10 +683,12 @@ def test_feature_metadata_distinguishes_source_metrics_from_project_composites()
 
     body = app.test_client().get("/api/features").get_json()
     references = {item["key"]: item["reference"] for item in body["features"]}
-    assert references["edge_density"] == "Canny (1986); AIM m4 defaults"
+    assert references["edge_density"] == (
+        "Canny (1986); adapted from the pinned AIM m4 contour-density implementation"
+    )
     assert references["layout_symmetry"].startswith("Custom project metric")
     assert references["chromatic_coherence"].startswith("Custom project composite")
-    assert references["visual_hierarchy"].startswith("Custom project composite")
+    assert references["visual_hierarchy"].startswith("Project-defined composite")
 
 
 def test_readme_documents_both_screen_set_routes_and_shared_limits():

@@ -185,7 +185,7 @@ def test_active_v1_route_excludes_personality_effects_while_ui_records_metadata(
         "readBigFiveContext",
         "Browser-side metadata only",
         "Recorded context:",
-        "context only — numerical score unchanged",
+        "context only — ViCoP score unchanged",
     ):
         assert required_ui_contract in UI_SOURCE
     assert 'formData.append("big_five' not in UI_SOURCE

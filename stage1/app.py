@@ -937,56 +937,56 @@ def features_info():
         {
             "key": "shannon_entropy",
             "name": "Shannon Entropy",
-            "description": "Global image-information density under this metric. Higher values indicate more varied pixel information; any attention interpretation is an unvalidated project hypothesis.",
+            "description": "Entropy of the grayscale intensity distribution across the screenshot.",
             "range": "[0, 8]",
-            "reference": "Shannon (1948); related AIM m21 lineage with a different direct-histogram implementation"
+            "reference": "Shannon (1948); project-defined direct 256-bin grayscale histogram; not an AIM metric"
         },
         {
             "key": "edge_density",
             "name": "Edge Density",
-            "description": "Proportion of pixels classified as edges. It is a structural-complexity proxy; a link to human parsing effort is an unvalidated project hypothesis.",
+            "description": "Proportion of screenshot pixels classified as edges by the configured detector.",
             "range": "[0, 1]",
-            "reference": "Canny (1986); AIM m4 defaults"
+            "reference": "Canny (1986); adapted from the pinned AIM m4 contour-density implementation"
         },
         {
             "key": "feature_congestion",
             "name": "Feature Congestion",
-            "description": "Multi-scale clutter proxy combining color covariance, contrast variance, and orientation energy. Higher values mean more congestion under this metric, not validated human difficulty.",
+            "description": "Multi-scale congestion signal combining colour, contrast and orientation information.",
             "range": "[0, ∞)",
             "reference": "Rosenholtz et al. (2007) — AIM m8"
         },
         {
             "key": "subband_entropy",
             "name": "Subband Entropy",
-            "description": "Redundancy-based clutter proxy via steerable-pyramid decomposition. Higher values indicate less predictable spatial-frequency content under this metric.",
+            "description": "Redundancy-based spatial-frequency measure derived from a steerable-pyramid decomposition.",
             "range": "[0, ∞)",
             "reference": "Rosenholtz et al. (2007) — AIM m7"
         },
         {
             "key": "layout_symmetry",
             "name": "Layout Symmetry",
-            "description": "Degree of axial balance (vertical + horizontal). Higher values mean more symmetry under this metric; reduced visual search is only an unvalidated design hypothesis.",
+            "description": "Pixel similarity between the screenshot and its horizontally and vertically mirrored representations.",
             "range": "[0, 1]",
             "reference": "Custom project metric inspired by Miniukovich & De Angeli (2015)"
         },
         {
             "key": "chromatic_coherence",
-            "name": "Chromatic Coherence",
-            "description": "Color-palette fragmentation proxy combining luminance variance, colorfulness, and hue/saturation spread. Higher values mean more fragmentation under this metric.",
+            "name": "Colour-Variability Composite",
+            "description": "Project-defined colour-variation composite combining luminance variance, colourfulness and hue and saturation spread.",
             "range": "[0, 1]",
             "reference": "Custom project composite using AIM m13/m15/m16 components; colorfulness submetric from Hasler & Süsstrunk (2003)"
         },
         {
             "key": "visual_hierarchy",
-            "name": "Visual Hierarchy",
-            "description": "Strength of layered visual structure from contrast gradients and size dominance. Higher values mean clearer hierarchy under this metric; reduced search effort is an unvalidated design hypothesis.",
+            "name": "Visual-Hierarchy Composite",
+            "description": "Project-defined combination of figure-ground persistence and the size dominance of the three largest detected regions.",
             "range": "[0, 1]",
-            "reference": "Custom project composite with an AIM m5-inspired figure-ground component; broader visual-complexity context from Tuch et al. (2009)"
+            "reference": "Project-defined composite with a figure-ground component adapted from AIM m5; not the AIM m5 metric"
         },
         {
             "key": "interactive_element_density",
-            "name": "Interactive Element Density",
-            "description": "Estimated count of control-like contours per area. Higher values mean more detected candidates under this custom proxy; decisional-load implications are unvalidated.",
+            "name": "Candidate-Contour Density",
+            "description": "Number of contour candidates detected per unit of screenshot area.",
             "range": "[0, ∞)",
             "reference": "Custom (contour-based)"
         },
@@ -2859,7 +2859,7 @@ def product_learning():
 
 if __name__ == "__main__":
     print("\n" + "=" * 50)
-    print("  Stage 1 — Visual Complexity Analyzer")
+    print("  ViCoP Analyser — Visual Complexity Pipeline")
     print("  Endpoints:")
     print("    POST /api/analyze         → v∈ℝ⁸ visual complexity")
     print("    POST /api/saliency        → s∈ℝ⁵ saliency features")

@@ -304,7 +304,7 @@ def test_active_csv_export_carries_required_reproducibility_columns():
         "feature_norms_sha256",
         "reference_pack_manifest_sha256",
         "runtime_environment_manifest_sha256",
-        "study_export_schema",
+        "analysis_reproducibility_schema",
         "stage1_vector_schema",
         "visual_norms_schema",
         "saliency_norms_schema",

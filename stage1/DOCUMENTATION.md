@@ -1,11 +1,11 @@
-# Stage 1 — Visual Complexity & Saliency Extraction
+# Stage 1 — ViCoP Screenshot Analysis
 
 ## Documentation & Technical Reference
 
 **Technical scope:** *Frozen Stage-1 Screenshot Pipeline + Qualitative Stage-2 v1 Scenario Proxy*
 **Author:** Hannah Mueller (Q682780)  
 **Module:** `stage1/visual_complexity.py` + `saliency/umsi_model.py`  
-**Version:** 3.3 (01.09.2026)
+**Version:** 3.4 (01.12.2026)
 
 > **Current P7 claim policy (authoritative):** A complete score-bearing
 > Stage-1 analysis exposes the task-independent float32 vector
@@ -16,9 +16,10 @@
 > deterministic qualitative direction (`lower` / `baseline` / `higher`). It is
 > non-score-bearing, has no numeric modifier, and never changes x19 or the
 > layout index. Personality-derived inputs/effects and trained regressors are
-> excluded from the numerical route. The study UI may record optional
-> study-coded Big Five categories as browser-side export metadata only; they
-> never enter the API or score. UMSI++
+> excluded from the score-producing route. The ViCoP analyser may record
+> externally calculated BFI-2-S domain means as browser-side export metadata
+> only. The analyser does not administer or score the questionnaire, and these
+> values never enter the API or ViCoP index calculation. UMSI++
 > provides a numeric saliency map
 > and an internal six-value auxiliary head whose semantic label order is not
 > verified. Search times, fixation counts, and paths are model simulations, not
@@ -58,7 +59,41 @@ override the current claim policy at the top of this document.
 | 11.08.2026 | 3.0 | Reconciled x19, task independence, canonical scale, HCEye/UMSI boundaries, simulated outputs, formats, and validation status |
 | 18.08.2026 | 3.1 | Established the qualitative, non-score-bearing Stage-2 v1 scenario boundary and excluded personality, ML, and numeric task/profile modifiers |
 | 19.08.2026 | 3.2 | Finalized English claim boundaries, source provenance, and release-facing documentation without changing score-bearing computation |
-| 01.09.2026 | 3.3 | Re-estimated production reference distributions from the 1,404 official UEyes Train GUI images and reserved the complete 81-image official Test GUI partition for held-out stimulus selection |
+| 01.09.2026 | 3.3 | Re-estimated production reference distributions from 1,380 official UEyes Train GUI images after excluding the 24 study images that originated in Train; retained all 81 official Test GUI images as held out |
+| 01.12.2026 | 3.4 | Aligned the analyser UI, terminology, evidence boundaries, AIM provenance, and Stage-1/Stage-2 presentation with the thesis without changing score-bearing computation |
+
+---
+
+### Version 3.4 UI and claim-alignment checkpoint
+
+The December 2026 checkpoint prepares the ViCoP analyser for thesis figures,
+appendix documentation, and repository-level inspection. It introduces the
+following presentation and documentation changes:
+
+- binds the names **Visual Complexity Pipeline (ViCoP)**, **ViCoP analyser**,
+  **ViCoP index**, and **ViCoP score** to distinct roles;
+- presents Stage 1 as the screenshot-derived score-producing route and Stage 2
+  as optional context with no score effect;
+- records task type, time pressure, and externally calculated BFI-2-S domain
+  means outside the score-producing route;
+- replaces evaluative or causal feature language with descriptive metric
+  explanations and project-specific limitations;
+- distinguishes direct evidence and data from software and implementation
+  provenance, while leaving the complete bibliography to the thesis;
+- corrects the documented AIM file paths and explicitly identifies
+  project-defined descriptors that are not AIM metrics;
+- exposes model, OCR, vector, and runtime identity in collapsible technical
+  details rather than presenting engineering checks as user-facing validation;
+- standardises the visible Stage-1 blocks, neutral descriptor bars, exports,
+  and result terminology; and
+- removes unfinished OSF and DOI placeholders from the public footer.
+
+**Protected numerical boundary:** Version 3.4 does not change descriptor
+equations, canonical preprocessing, UMSI++ inference or postprocessing,
+EasyOCR processing, HCEye-derived numerical anchors, normalisation ranges,
+weights, `v8`, `s5`, `h6`, `x19`, the internal value `L`, or the mapping to the
+0–100 ViCoP index. The changes affect names, descriptions, presentation,
+provenance documentation, and browser-export labels only.
 
 ---
 
@@ -94,16 +129,19 @@ Stage 1 extracts `v ∈ ℝ⁸`, mandatory score-bearing saliency features
 Together they form the sole public, task-independent boundary
 `x = [v8 | s5 | h6] ∈ ℝ¹⁹` (`float32`).
 
-The screenshot-only **Experimental Layout-Complexity Index** is an exploratory
-project-specific heuristic, not a validated cognitive-load measurement. Stage
+The screenshot-only **ViCoP index** is an exploratory, project-specific
+heuristic bounded between 0 and 100. A **ViCoP score** is the value assigned to
+an individual screenshot on this index. It is not a validated cognitive-load
+measurement. Stage
 2 v1 attaches only a deterministic qualitative scenario proxy from
 `task_type` and `time_pressure`. The proxy has `score_bearing=false` and
 `numeric_modifier=null`; it never enters x19 or alters
 `layout.experimental_complexity_index`. Personality-derived inputs, trained
 regressors, and numeric task/profile modifiers are excluded from the active
-numerical pipeline. Optional study-coded Big Five categories can be retained by
-the browser export as non-score-bearing metadata; the API does not accept or
-interpret them.
+score-producing route. Optional externally calculated BFI-2-S domain means can
+be retained by the browser export as non-score-bearing metadata. The analyser
+does not administer or score the questionnaire, and the API does not accept or
+interpret these values.
 
 The Jokinen 2020 implementation supplies model-estimated per-element search
 times, fixation counts, and target-driven paths as separate diagnostics. These
@@ -263,7 +301,7 @@ $$H(I) = -\sum_{k=0}^{255} p(k) \cdot \log_2 p(k)$$
 | **Output range** | [0, 1] |
 | **Unit** | proportion of edge pixels |
 | **Higher means** | More structural boundaries under this metric; increased human parsing effort is an unvalidated project hypothesis |
-| **AIM source** | `m4_edge_density.py` |
+| **AIM source** | `backend/aim/metrics/m4/m4_contour_density.py` |
 
 **Algorithm:**
 
@@ -277,7 +315,8 @@ $$H(I) = -\sum_{k=0}^{255} p(k) \cdot \log_2 p(k)$$
 $$\text{edge\_density} = \frac{|\{(x,y) : \text{Canny}(x,y) = 255\}|}{W \times H}$$
 
 **Why these thresholds?**
-The 0.11/0.27 values are AIM m4 defaults adopted by this implementation. They
+The 0.11/0.27 values follow the desktop configuration in the pinned AIM m4
+contour-density implementation. They
 are deterministic engineering parameters, not independently calibrated
 human-performance or universal desktop-UI thresholds.
 
@@ -455,7 +494,7 @@ $$\text{CC} = \frac{\text{norm\_lum} + \text{norm\_color} + \text{norm\_hue} + \
 | **Output range** | [0, 1] |
 | **Unit** | normalized composite score |
 | **Higher means** | Clearer layered structure under this metric; reduced search effort is an unvalidated design hypothesis |
-| **AIM source** | `m5_contour_density.py` (figure-ground part) |
+| **AIM source** | `backend/aim/metrics/m5/m5_figure_ground_contrast.py` (adapted figure-ground component) |
 | **Reference** | Custom project composite; broader visual-complexity context from Tuch, A. N. et al. (2009), "Visual Complexity of Websites: Effects on Users' Experience, Physiology, Performance, and Memory." *International Journal of Human-Computer Studies*, 67(9). |
 
 **Combines 2 sub-metrics:**
@@ -520,22 +559,25 @@ $$\text{VH} = \frac{\text{clip}(fg, 0, 1) + \text{clip}(sg, 0, 1)}{2}$$
 
 ## 4. AIM Source Mapping
 
-Each feature is traceable to the AIM repository (Aalto-UI/aim, branch `aim2`):
+Selected visual descriptors draw on the pinned AIM repository snapshot
+(Aalto-UI/aim, commit `89cee07f5809a7fb26d11d16822ed0738318b377`).
+The table distinguishes those implementation relationships from project-defined
+descriptors that are not AIM metrics:
 
 | Feature | AIM Metric ID | AIM Source File | Our Function |
 |---------|---------------|-----------------|--------------|
-| Shannon Entropy | m21 (related) | `m21_jpeg_file_size.py` | `shannon_entropy()` — we use direct histogram instead of JPEG |
-| Edge Density | m4 | `m4_edge_density.py` | `edge_density()` |
-| Feature Congestion | m8 | `m8_feature_congestion.py` + `image_visual_clutter_utils.py` | `feature_congestion()` |
-| Subband Entropy | m7 | `m7_subband_entropy.py` + `image_visual_clutter_utils.py` | `subband_entropy()` |
+| Shannon Entropy | — | — | `shannon_entropy()` — project-defined direct 256-bin grayscale histogram based on Shannon entropy; not an AIM metric |
+| Edge Density | m4 (adapted) | `m4/m4_contour_density.py` | `edge_density()` — edge-pixel ratio using the pinned desktop configuration |
+| Feature Congestion | m8 | `m8/m8_feature_congestion.py` + `common/image_visual_clutter_utils.py` | `feature_congestion()` |
+| Subband Entropy | m7 | `m7/m7_subband_entropy.py` + `common/image_visual_clutter_utils.py` | `subband_entropy()` |
 | Layout Symmetry | — | Custom (inspired by Miniukovich) | `layout_symmetry()` |
 | Chromatic Coherence | m13, m15, m16 | `m13_luminance_std.py`, `m15_colorfulness.py`, `m16_hsv_avg.py` | `chromatic_coherence()` |
-| Visual Hierarchy | m5 (partial) | `m5_contour_density.py` | `visual_hierarchy()` |
+| Visual Hierarchy | m5 (adapted component) | `m5/m5_figure_ground_contrast.py` | `visual_hierarchy()` — project-defined composite, not the AIM m5 metric |
 | Interactive Element Density | — | Custom (contour-based) | `interactive_element_density()` |
 
 ### Ported Utility Functions
 
-These are 1:1 ports from `aim/backend/aim/metrics/image_visual_clutter_utils.py`:
+These are 1:1 ports from `aim/backend/aim/common/image_visual_clutter_utils.py`:
 
 | Our function | AIM original | Purpose |
 |-------------|-------------|---------|
@@ -866,7 +908,7 @@ The diagnostic produces **model-simulated** search times, fixation counts, and
 paths. These values are not observed eye tracking, measured user performance,
 or validated predictions for a new user or screenshot. The diagnostic is off by
 default, non-score-bearing, and cannot change the Stage-1 x19 vector, the
-experimental layout-complexity index, or the Stage-2 scenario direction.
+ViCoP index, the ViCoP score, or the Stage-2 scenario direction.
 
 ### 7.2 Model-informed simulation sequence
 

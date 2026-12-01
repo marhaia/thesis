@@ -211,6 +211,15 @@ def test_analyze_returns_eight_features(client):
         assert not np.isnan(body[key]), f"{key} is NaN"
 
 
+def test_features_endpoint_uses_neutral_composite_names(client):
+    r = client.get("/api/features")
+    assert r.status_code == 200
+    features = {item["key"]: item for item in r.get_json()["features"]}
+    assert features["chromatic_coherence"]["name"] == "Colour-Variability Composite"
+    assert features["visual_hierarchy"]["name"] == "Visual-Hierarchy Composite"
+    assert features["interactive_element_density"]["name"] == "Candidate-Contour Density"
+
+
 def test_analyze_missing_image_is_400(client):
     r = client.post("/api/analyze", data={}, content_type="multipart/form-data")
     assert r.status_code == 400
@@ -759,6 +768,129 @@ def _standard_ui_html() -> str:
         return fh.read()
 
 
+def test_standard_ui_uses_the_bound_vicop_terminology():
+    html = _standard_ui_html()
+    assert "<title>ViCoP Analyser — Visual Complexity Pipeline</title>" in html
+    assert "ViCoP Analyser" in html
+    assert "The project-specific ViCoP index is bounded between 0 and 100" in html
+    assert "A ViCoP score is the value assigned to an individual screenshot" in html
+    assert "GUI Layout Complexity Analyzer" not in html
+    assert "Experimental Layout Complexity" not in html
+    assert "<h3>Human Validation</h3>" not in html
+    assert "Computing visual descriptors (v8)" in html
+    assert "Computing model-estimated saliency descriptors (s5)" in html
+    assert "Computing layout/OCR inputs and assembling h6, x19, and the ViCoP score" in html
+    assert "The highlight is time-based and does not report exact backend progress" in html
+    assert "while the saliency model loads" not in html
+
+
+def test_standard_ui_keeps_bfi2s_context_outside_the_score_path():
+    html = _standard_ui_html()
+    assert '<details class="optional-context-details">' in html
+    assert '<details class="optional-context-details" open>' not in html
+    for field_id in (
+        "bigFiveExtraversion",
+        "bigFiveAgreeableness",
+        "bigFiveConscientiousness",
+        "bigFiveNegativeEmotionality",
+        "bigFiveOpenMindedness",
+    ):
+        assert f'id="{field_id}"' in html
+    assert "externally using the official BFI-2-S scoring procedure" in html
+    assert "The analyser does not administer or score the questionnaire" in html
+    assert "do not change x19, the ViCoP index or the ViCoP score" in html
+
+
+def test_standard_ui_keeps_vector_blocks_spaced_and_uses_bounded_neutral_bars():
+    html = _standard_ui_html()
+    assert "grid-template-columns: minmax(0, 1fr);" in html
+    assert "document.getElementById('featureSection').style.display = 'grid';" in html
+    assert "Bars show corpus-relative positions in the fixed GUI reference." in html
+    assert "Bars show position within each component's declared clipping range." in html
+    assert "const PROXY_VECTOR_RANGES = {" in html
+    assert "background: var(--accent);" in html
+
+
+def test_standard_ui_states_pipeline_purpose_without_prediction_overclaim():
+    html = _standard_ui_html()
+    assert "Purpose and scope" in html
+    assert "An inspectable screenshot representation for empirical evaluation" in html
+    assert "fixed 19-dimensional vector" in html
+    assert "calculated exclusively from screenshot-derived information" in html
+    assert "without treating the ViCoP score as a direct measure of cognitive load" in html
+    assert "opaque human-outcome prediction" not in html
+
+
+def test_standard_ui_preserves_approved_project_links_and_removes_overclaims():
+    html = _standard_ui_html()
+    assert 'href="https://github.com/marhaia/thesis"' in html
+    assert "OSF (soon)" not in html
+    assert "DOI (soon)" not in html
+    assert 'href="mailto:hannah.maria.m@web.de"' in html
+    for forbidden in (
+        "processed locally on your machine",
+        "nothing is stored permanently",
+        "Six project-specific screenshot proxies",
+        "HCEye-Informed Proxies",
+        "study_export_schema",
+    ):
+        assert forbidden not in html
+    assert "Five project-defined heuristic components and the bounded internal value L" in html
+    assert "Deployment-specific server and logging policies may differ" in html
+    for unsupported_band in (
+        "Project-defined lower band",
+        "Project-defined middle band",
+        "Project-defined higher band",
+        "Project-defined highest band",
+    ):
+        assert unsupported_band not in html
+    assert "The scale does not define validated low, moderate or high complexity categories" in html
+    assert "refBandColor" not in html
+    assert "background: var(--accent);" in html
+    assert '<details class="disclosure" id="technicalDetails">' in html
+    assert "Always visible · actual runtime identity" not in html
+    assert html.index('id="interpretationPanel"') < html.index('id="technicalDetails"')
+    assert "Visual-Hierarchy Composite" in html
+    assert "candidate-contour density" in html
+    assert "colour-variability composite" in html
+    assert "Sources and Provenance" in html
+    for source_group in (
+        "1. Evidence and data",
+        "2. Software and implementation provenance",
+    ):
+        assert source_group in html
+    for removed_pipeline_detail in (
+        "3. Component-level scientific basis",
+        "Internal Checks and Source-Study Correspondence",
+        "HCEye Aggregate-Ratio Reproduction",
+        "UEyes Sample Sanity Check",
+        "score_bearing=false · context metadata only",
+    ):
+        assert removed_pipeline_detail not in html
+    assert "Stage 1 — Screenshot analysis and score calculation" in html
+    assert "Stage 2 — Optional context" in html
+    assert "Recorded separately from the ViCoP score" in html
+    assert "No score effect" in html
+    assert "Task type" in html
+    assert "Time pressure" in html
+    assert "BFI-2-S domain scores" in html
+    assert "Kept outside the calculation" in html
+    assert "https://doi.org/10.5281/zenodo.8010312" in html
+    assert "https://doi.org/10.1145/3266037.3266087" in html
+    assert "https://github.com/aalto-ui/aim/tree/89cee07f5809a7fb26d11d16822ed0738318b377" in html
+    assert "https://github.com/JaidedAI/EasyOCR/releases/tag/v1.7.2" in html
+    for removed_ui_reference in (
+        "4. Contextual and Evaluation Literature",
+        "https://doi.org/10.1016/j.ijhcs.2009.04.002",
+        "https://doi.org/10.1038/35058500",
+        "https://doi.org/10.1167/7.14.4",
+        "https://doi.org/10.1109/TPAMI.2018.2815601",
+        "https://doi.org/10.1109/CVPR.2011.5995347",
+        "related to AIM m21",
+    ):
+        assert removed_ui_reference not in html
+
+
 def test_standard_ui_has_no_overload_or_safety_verdicts():
     html = _standard_ui_html().lower()
     forbidden = [
@@ -782,9 +914,9 @@ def test_standard_ui_has_no_overload_or_safety_verdicts():
 def test_standard_ui_keeps_exploratory_caveats():
     html = _standard_ui_html().lower()
     # Layout score must be flagged as project-specific and unvalidated.
-    assert "screenshot-based experimental index" in html
+    assert "project-specific vicop index" in html
     assert "not a validated measure of human cognitive load" in html
-    assert "within-image normalized model activation" in html
+    assert "within-image normalised model activation" in html
     assert "not gaze probability or viewing order" in html
 
 
@@ -816,7 +948,7 @@ def test_standard_ui_has_no_rendered_load_or_performance_verdicts():
         "found a 'high load' verdict outside the factual HCEye description"
     )
     # The neutral replacements must be present.
-    assert "experimental layout complexity" in html
+    assert "vicop score" in html
     assert "exploratory cross-signal review" not in html
 
 
@@ -846,8 +978,7 @@ def test_standard_ui_removes_selected_target_result():
 def test_standard_ui_final_framing_acceptance():
     # Final bounded framing patch: prohibit the exact remaining causal /
     # human-performance / mislabelled-validation phrases. Internal API keys
-    # and the factual HCEye publication references remain allowed; the legacy
-    # source-study statistic is kept only inside a hidden HTML comment.
+    # and the factual HCEye publication references remain allowed.
     html = _standard_ui_html().lower()
     forbidden = [
         "lowers search load",
@@ -867,10 +998,12 @@ def test_standard_ui_final_framing_acceptance():
     for phrase in forbidden:
         assert phrase not in html, f"forbidden framing phrase present: {phrase!r}"
 
-    # Positive assertions: the neutral replacements must be present.
-    assert "internal checks and source-study correspondence" in html
-    assert "not independent validation" in html
-    assert "hceye-informed proxy vector" in html
+    # Positive assertions: the bounded Stage 1 / Stage 2 framing must be present.
+    assert "stage 1 — screenshot analysis and score calculation" in html
+    assert "stage 2 — optional context" in html
+    assert "no score effect" in html
+    assert "not a validated measure of human cognitive load" in html
+    assert "derived block" in html
 
 
 def test_standard_ui_removes_unverified_umsi_class_mapping():

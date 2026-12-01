@@ -1,13 +1,14 @@
-# GUI Layout Analysis Pipeline — Stage 1 + Stage 2 v1
+# Visual Complexity Pipeline (ViCoP) — Stage 1 + Stage 2 v1
 
-> Task-independent screenshot analysis with an exploratory, project-specific
-> layout-complexity index and explicit claim boundaries.
+> Screenshot analysis with an exploratory, project-specific ViCoP index and
+> explicit claim boundaries.
 
-This research pipeline analyzes a GUI screenshot and returns an **exploratory,
-project-specific layout-complexity index** together with visual, saliency, and
-reproducibility evidence. The study UI deliberately excludes the repository's
-separate model-based experimental diagnostics. It does **not** provide a
-validated cognitive-load measurement or observed user-performance data.
+The Visual Complexity Pipeline (ViCoP) analyses a GUI screenshot and returns
+an **exploratory, project-specific ViCoP score** together with visual, saliency,
+and reproducibility evidence. The ViCoP analyser deliberately excludes the
+repository's separate model-based experimental diagnostics. It does **not**
+provide a validated cognitive-load measurement or observed user-performance
+data.
 
 This repository defines the technical pipeline used by the master's-thesis
 project. User-study execution, participant data, and any post-study analysis
@@ -39,10 +40,13 @@ x = [v8 | s5 | h6] ∈ R19, dtype float32
 - `v ∈ R8`: eight screenshot-derived visual-complexity features.
 - `s ∈ R5`: five numeric features extracted from a UMSI++ model-estimated
   saliency map.
-- `h ∈ R6`: six project-specific HCEye-derived screenshot proxies.
+- `h ∈ R6`: five project-defined heuristic components and the bounded internal
+  value `L`. Four components use descriptive values reconstructed from HCEye as
+  numerical anchors.
 
-The Stage-1 vector and `layout.experimental_complexity_index` are computed from
-the screenshot only. Stage 2 v1 cannot change either value.
+The Stage-1 vector and the bounded 0–100 ViCoP index are computed from the
+screenshot only. A ViCoP score is the value assigned to an individual
+screenshot on this index. Stage 2 v1 cannot change either value.
 
 The route name `/api/cognitive-load` is retained for compatibility. Its
 successful response explicitly reports that the construct is an exploratory
@@ -82,16 +86,19 @@ prediction in this repository.
 
 ## Outputs
 
-- **Experimental Layout-Complexity Index (0–100):** task-independent Stage-1
-  screenshot heuristic, exposed under `layout.experimental_complexity_index`.
+- **ViCoP score:** the value assigned to an individual screenshot on the
+  task-independent, project-specific ViCoP index bounded between 0 and 100;
+  exposed under `layout.experimental_complexity_index` for compatibility.
 - **Deterministic Stage-2 v1 scenario proxy:** task type is one of five declared
   scenario labels and time pressure maps to the qualitative direction
   `lower`, `baseline`, or `higher`. It is explicitly non-score-bearing and has
   no numeric modifier, task-process simulation, calibrated effect size, or
   measurement claim.
-- **Study-only context metadata:** the browser UI can record task, time pressure,
-  and optional study-coded Big Five categories beside an export. Big Five is not
-  sent to the score API and cannot modify any numerical output.
+- **Optional context metadata:** the ViCoP analyser can record task type, time
+  pressure, and externally calculated BFI-2-S domain means beside an export.
+  The analyser does not administer or score the questionnaire. These values are
+  not sent to the score API and cannot modify the Stage-1 vector, ViCoP index,
+  or ViCoP score.
 - **Model-estimated saliency:** a UMSI++ heatmap and five numeric descriptors.
   The auxiliary six-value head remains numeric because its semantic class order
   has not been verified.
@@ -127,14 +134,16 @@ prediction in this repository.
   performed at an aspect-ratio-preserving 1280 px long side. This is an
   exploratory, evidence-based engineering parameter selected from declared
   candidates, not a universal or provably optimal resolution.
-- **No independent end-to-end human validation has been completed.** Internal
+- **No independent end-to-end construct validation is claimed.** Internal
   correspondence, parity, invariance, and sanity checks establish engineering
-  behavior and reproducibility, not construct validity.
+  behaviour and reproducibility, not construct validity. The empirical
+  evaluation reported in the thesis does not by itself establish that the
+  index measures cognitive load.
 - **Personality-derived effects and machine learning are excluded from Stage 2
   v1.** No profile input, trained-model selection, numeric profile effect, or ML
-  prediction is accepted or returned by the active v1 route. Optional Big Five
-  categories in the study UI are browser-side metadata only and require a
-  predeclared validated study instrument before substantive interpretation.
+  prediction is accepted or returned by the active v1 route. Optional,
+  externally calculated BFI-2-S domain means in the analyser are browser-side
+  metadata only and remain outside the score-producing route.
 
 ---
 
