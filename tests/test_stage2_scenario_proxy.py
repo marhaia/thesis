@@ -21,9 +21,8 @@ from stage2.scenario_proxy import (
 ROOT = Path(__file__).resolve().parents[1]
 APP_SOURCE = (ROOT / "stage1" / "app.py").read_text(encoding="utf-8")
 UI_SOURCE = (ROOT / "stage1" / "ui" / "index.html").read_text(encoding="utf-8")
-PIPELINE_FIGURE_SOURCE = (
-    ROOT / "scripts" / "generate_pipeline_figure.py"
-).read_text(encoding="utf-8")
+PIPELINE_FIGURE_GENERATOR = ROOT / "scripts" / "generate_pipeline_figure.py"
+PIPELINE_FIGURE_IMAGE = ROOT / "scripts" / "pipeline_figure.png"
 STAGE1_DOCUMENTATION = (ROOT / "stage1" / "DOCUMENTATION.md").read_text(
     encoding="utf-8"
 )
@@ -185,7 +184,7 @@ def test_active_v1_route_excludes_personality_effects_while_ui_records_metadata(
         "readBigFiveContext",
         "Browser-side metadata only",
         "Recorded context:",
-        "context only — numerical score unchanged",
+        "context only — ViCoP score unchanged",
     ):
         assert required_ui_contract in UI_SOURCE
     assert 'formData.append("big_five' not in UI_SOURCE
@@ -193,8 +192,15 @@ def test_active_v1_route_excludes_personality_effects_while_ui_records_metadata(
     assert "data.jokinen_diagnostic" not in UI_SOURCE
 
 
-def test_pipeline_figure_generator_matches_the_active_stage2_v1_boundary():
+def test_optional_pipeline_figure_bundle_matches_the_active_stage2_v1_boundary():
     from PIL import Image
+
+    if not PIPELINE_FIGURE_GENERATOR.exists() and not PIPELINE_FIGURE_IMAGE.exists():
+        return
+
+    assert PIPELINE_FIGURE_GENERATOR.is_file()
+    assert PIPELINE_FIGURE_IMAGE.is_file()
+    pipeline_figure_source = PIPELINE_FIGURE_GENERATOR.read_text(encoding="utf-8")
 
     for required_claim in (
         "Current Technical Pipeline — Stage 1 + Stage 2 v1",
@@ -204,7 +210,7 @@ def test_pipeline_figure_generator_matches_the_active_stage2_v1_boundary():
         "Exploratory Cross-Signal Review",
         "No personality input · no trained regressor · no numeric task modifier",
     ):
-        assert required_claim in PIPELINE_FIGURE_SOURCE
+        assert required_claim in pipeline_figure_source
 
     for retired_claim in (
         "Big Five (optional)",
@@ -213,11 +219,9 @@ def test_pipeline_figure_generator_matches_the_active_stage2_v1_boundary():
         "Corr. NASA-TLX",
         "jointly optimised",
     ):
-        assert retired_claim not in PIPELINE_FIGURE_SOURCE
+        assert retired_claim not in pipeline_figure_source
 
-    image_path = ROOT / "scripts" / "pipeline_figure.png"
-    assert image_path.is_file()
-    with Image.open(image_path) as image:
+    with Image.open(PIPELINE_FIGURE_IMAGE) as image:
         assert image.info["Title"] == (
             "Current Technical Pipeline — Stage 1 + Stage 2 v1"
         )

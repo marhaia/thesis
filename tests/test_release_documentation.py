@@ -52,9 +52,14 @@ def test_release_architecture_excludes_local_workspace_and_upstream_checkouts():
     assert "coherence_check.py" in section
 
 
-def test_reproducibility_policy_requires_exact_output_parity_after_cleanup():
+def test_reproducibility_policy_scopes_interface_only_cleanup_and_replay():
     compact = " ".join(REPRODUCIBILITY.split())
-    assert "Any x19 or layout byte change rejects the cleanup." in REPRODUCIBILITY
+    assert "Targeted documentation," in REPRODUCIBILITY
+    assert "interface, and route-boundary tests must pass" in REPRODUCIBILITY
+    assert "The historical real-model replay" in REPRODUCIBILITY
+    assert "A fresh real-model replay is required if score-bearing code" in compact
+    assert "Any x19 or layout byte change" in compact
+    assert "documentation or interface-only cleanup" in REPRODUCIBILITY
     assert "all 15 Stage-2 combinations" in REPRODUCIBILITY
     assert "97 distributions" in REPRODUCIBILITY
     assert "A local skip is not a failure" in REPRODUCIBILITY
@@ -127,6 +132,23 @@ def test_active_dispersion_specification_states_the_production_equation():
     assert "for T=0: dispersion=0" in section
 
 
+def test_visual_descriptor_provenance_uses_verified_aim_mapping():
+    combined = "\n".join((STAGE1_DOCUMENTATION, APP_SOURCE, UI))
+    for incorrect_mapping in (
+        "m21_jpeg_file_size.py",
+        "m4_edge_density.py",
+        "m5_contour_density.py",
+        "related AIM m21",
+        "related to AIM m21",
+    ):
+        assert incorrect_mapping not in combined
+
+    assert "m4/m4_contour_density.py" in STAGE1_DOCUMENTATION
+    assert "m5/m5_figure_ground_contrast.py" in STAGE1_DOCUMENTATION
+    assert "project-defined direct 256-bin grayscale histogram" in combined
+    assert "not the AIM m5 metric" in combined
+
+
 def test_active_h6_layout_specification_states_the_complete_production_formula():
     section = STAGE1_DOCUMENTATION[
         STAGE1_DOCUMENTATION.index("### 6.6 Project-specific h6"):
@@ -160,6 +182,6 @@ def test_dependency_and_csv_surfaces_do_not_reintroduce_retired_claims():
     assert "complexity_vector.csv" not in UI
     assert "complexity_vectors_all.csv" not in UI
     assert "complexity_vectors_selected.csv" not in UI
-    assert "complexity_analysis.csv" in UI
-    assert "complexity_analyses_all.csv" in UI
-    assert "complexity_analyses_selected.csv" in UI
+    assert "vicop_analysis.csv" in UI
+    assert "vicop_analyses_all.csv" in UI
+    assert "vicop_analyses_selected.csv" in UI

@@ -16,7 +16,7 @@ The 8 features (as specified in the project plan):
                                   (Rosenholtz et al., 2007) [AIM m7]
     5. Layout Symmetry          — Axial balance (Miniukovich & De Angeli, 2015)
     6. Chromatic Coherence      — Color palette fragmentation (Hasler & Süsstrunk, 2003)
-    7. Visual Hierarchy         — Contrast gradients + size dominance (Tuch et al., 2009)
+    7. Visual Hierarchy         — Project-defined contrast persistence + size dominance
     8. Interactive Element Density — UI control density per area
 
 Usage:
@@ -210,7 +210,7 @@ def canonicalize_for_analysis(
 # Shared Utility Functions
 # ─────────────────────────────────────────────────────────────────────────
 # These helper functions are ported 1:1 from the AIM repository:
-#   Source: aim/backend/aim/metrics/image_visual_clutter_utils.py
+#   Source: aim/backend/aim/common/image_visual_clutter_utils.py
 #   Commit: branch aim2 (Aalto-UI/aim)
 #
 # They implement low-level signal processing primitives needed by the
@@ -660,8 +660,8 @@ def shannon_entropy(image: np.ndarray) -> float:
     Reference: Shannon, C. E. (1948). "A Mathematical Theory of
                Communication." Bell System Technical Journal, 27, 379–423.
 
-    Related AIM metric: AIM m21 (JPEG file size) also captures information
-    density, but we use the direct histogram approach for interpretability.
+    This direct histogram descriptor is project-defined and is not an AIM
+    metric.
     """
     # Step 1: Convert to grayscale if needed
     if len(image.shape) == 3:
@@ -702,8 +702,9 @@ def edge_density(image: np.ndarray) -> float:
     Intuition: A simple dashboard with few elements → low edge density;
                a dense information display → high edge density.
 
-    AIM source: aim/backend/aim/metrics/m4_edge_density.py
-    The threshold values 0.11/0.27 are the AIM "Desktop" defaults.
+    AIM source: aim/backend/aim/metrics/m4/m4_contour_density.py
+    The threshold values 0.11/0.27 follow the desktop configuration in the
+    pinned AIM m4 contour-density implementation.
     """
     # Step 1: Grayscale conversion
     if len(image.shape) == 3:
@@ -733,7 +734,7 @@ def feature_congestion(image: np.ndarray) -> float:
         Rosenholtz, R., Li, Y. & Nakano, L. (2007).
         "Measuring Visual Clutter." Journal of Vision, 7(2):17, 1–22.
 
-    AIM source: aim/backend/aim/metrics/m8_feature_congestion.py
+    AIM source: aim/backend/aim/metrics/m8/m8_feature_congestion.py
 
     The model decomposes visual clutter into three independent channels,
     each computed at multiple scales via Gaussian pyramids:
@@ -932,7 +933,7 @@ def subband_entropy(image: np.ndarray) -> float:
         Rosenholtz, R., Li, Y. & Nakano, L. (2007).
         "Measuring Visual Clutter." Journal of Vision, 7(2):17, 1–22.
 
-    AIM source: aim/backend/aim/metrics/m7_subband_entropy.py
+    AIM source: aim/backend/aim/metrics/m7/m7_subband_entropy.py
 
     Algorithm:
       1. Convert image to CIELab.
@@ -1144,7 +1145,7 @@ def chromatic_coherence(image: np.ndarray) -> float:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Feature 7: Visual Hierarchy (AIM m5 + custom size gradient)
+# Feature 7: Visual Hierarchy (adapted AIM m5 component + custom size gradient)
 # ═══════════════════════════════════════════════════════════════════════════
 
 def visual_hierarchy(image: np.ndarray) -> float:
@@ -1179,10 +1180,12 @@ def visual_hierarchy(image: np.ndarray) -> float:
     Intuition: Clear hierarchy = less cognitive effort to find targets.
                Flat/cluttered layouts score low.
 
-    Reference: Tuch, A. N. et al. (2009). "The Role of Visual Complexity
-               and Prototypicality Regarding First Impression of Websites."
-               Interacting with Computers, 24(1–2), 48–59.
-    AIM source (figure-ground): aim/backend/aim/metrics/m5_contour_density.py
+    AIM source for the adapted figure-ground component:
+        aim/backend/aim/metrics/m5/m5_figure_ground_contrast.py
+
+    The complete descriptor is project-defined. It reverses the AIM weighting
+    to represent edge persistence and combines that result with a separate
+    top-three component-size term. It is therefore not the AIM m5 metric.
     """
     # Step 1: Grayscale conversion
     if len(image.shape) == 3:

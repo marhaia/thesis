@@ -33,8 +33,9 @@
 #   hand-crafted feature heuristics from the legacy approach.
 #
 # Parameters:
-#   All parameters from Jokinen 2020 Table 1, with literature-based defaults.
-#   Fitted parameters use the values from the paper's grid search.
+#   The implementation combines values reported by Jokinen et al. (2020) with
+#   project-specific defaults and extensions. Individual parameter comments
+#   state the relevant source boundary.
 #
 # ===========================================================================
 
@@ -201,7 +202,8 @@ class JokinenParams:
     # VSTM capacity ~4 items (Cowan, 2001; Luck & Vogel, 1997).
     # tau_vstm controls how many fixation steps an attended element is suppressed
     # before it can re-enter the search set (inhibition of return).
-    # Jokinen 2020 Table 1: tau = 20 fixation steps.
+    # Project implementation choice: tau_vstm = 20 fixation steps. Jokinen
+    # et al. (2020), Table 1 reports tau = 45, so this value is an adaptation.
     tau_vstm: int = 20
 
     # === Saliency Integration (our contribution — not in Jokinen 2020) ===

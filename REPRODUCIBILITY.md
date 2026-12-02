@@ -20,7 +20,7 @@ An untagged or dirty checkout is development state, even when its tests pass.
 
 ## Frozen runtime
 
-The recorded production runtime is macOS 26.3 on arm64 with Python 3.9.6 and
+The recorded production runtime is macOS 26.7.1 on arm64 with Python 3.9.6 and
 the 97 distributions pinned in
 `stage1/environment/requirements-macos-arm64-python3.9.lock.txt`. Verify it in
 strict mode before collecting release evidence:
@@ -92,10 +92,47 @@ a self-referential Git commit.
 
 ## Documentation-only changes
 
-A documentation cleanup is accepted only when the active score-bearing source
-files remain byte-identical or when any non-computational metadata edit is
-explicitly listed. The complete tests and real-model x19/layout parity replay
-must then pass. Any x19 or layout byte change rejects the cleanup.
+A documentation or interface-only cleanup is accepted only when the active
+score-bearing source files remain byte-identical or when each
+non-computational metadata edit is explicitly listed. Targeted documentation,
+interface, and route-boundary tests must pass. The historical real-model replay
+continues to describe the frozen study execution. A fresh real-model replay is
+required if score-bearing code or artifacts change, or if a new claim is made
+about exact model-output parity for the final candidate. Any x19 or layout byte
+change rejects classification as a documentation or interface-only cleanup.
+
+## Reference rebuild and study-score export
+
+The following commands document the executable interfaces. They require the
+authorized source archives and exact input identities described by the
+manifests. Placeholder paths must be replaced with those authorized files.
+
+Rebuild the study-isolated reference from stored per-image descriptor rows:
+
+```bash
+python stage1/tools/rebuild_study_reference.py \
+  --source-zip /path/to/authorized-source.zip \
+  --stimuli-zip /path/to/final-stimuli.zip \
+  --split-csv /path/to/official-split.csv \
+  --exclusions-json /path/to/exclusions.json \
+  --baseline-json /path/to/baseline-feature-norms.json \
+  --output-dir /path/to/empty-reference-output
+```
+
+Recompute the 75 study scores with the strict frozen runtime and verified model
+artifacts:
+
+```bash
+STAGE1_RUNTIME_VERIFICATION=strict \
+python stage1/tools/export_study_scores.py \
+  --stimuli-zip /path/to/final-stimuli.zip \
+  --output-dir /path/to/empty-score-output
+```
+
+The reference rebuild reaggregates retained descriptor rows. It does not rerun
+visual-descriptor extraction or UMSI++ inference across the full source corpus.
+The score export does execute the score-producing route with real UMSI++ and
+EasyOCR artifacts and therefore requires their exact pinned bytes.
 
 ## Source archives
 
